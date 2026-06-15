@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PostgreSQL Database Integration</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 30px auto;
+            text-align: center;
+        }
+        input, button{
+            padding: 10px;
+            margin: 5px;
+        }
+        table{
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td{
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+        th{
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+
+<h1>PostgreSQL Database Demo</h1>
+
+<input type="text" id="name" placeholder="Enter Name">
+<input type="email" id="email" placeholder="Enter Email">
+
+<button onclick="addUser()">Add User</button>
+<button onclick="loadUsers()">Load Users</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+        </tr>
+    </thead>
+    <tbody id="userTable"></tbody>
+</table>
+
+<script>
+function addUser() {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+
+    fetch("http://localhost:3000/users", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: name,
+            email: email
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert("User Added Successfully");
+        loadUsers();
+    })
+    .catch(error => {
+        console.error(error);
+        alert("PostgreSQL Backend Not Running");
+    });
+}
+
+function loadUsers() {
+    fetch("http://localhost:3000/users")
+    .then(response => response.json())
+    .then(users => {
+        let rows = "";
+
+        users.forEach(user => {
+            rows += `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("userTable").innerHTML = rows;
+    })
+    .catch(error => {
+        console.error(error);
+        alert("Unable to Fetch Data");
+    });
+}
+</script>
+
+</body>
+</html>
